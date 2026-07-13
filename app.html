@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taklifnoma yaratish</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#F7F3EC; --card:#ffffff; --accent:#7C2029; --accent-light:#E7C878;
+    --ink:#2B2119; --sub:#8a7c6d; --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); padding:20px 16px 60px;
+  }
+  h1{font-size:19px; margin:4px 0 2px;}
+  .sub{color:var(--sub); font-size:13px; margin-bottom:20px;}
+  .field{margin-bottom:14px;}
+  label{display:block; font-size:12px; font-weight:600; color:var(--accent); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;}
+  input, select{
+    width:100%; padding:12px 14px; border-radius:10px; border:1px solid #e5ddd0;
+    font-size:15px; background:var(--card); color:var(--ink);
+  }
+  .row{display:flex; gap:10px;}
+  .row .field{flex:1;}
+  .theme-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .theme-opt{
+    border:2px solid #e5ddd0; border-radius:10px; padding:10px; text-align:center;
+    font-size:12px; font-weight:600; cursor:pointer; background:var(--card);
+  }
+  .theme-opt.active{border-color:var(--accent); background:#fbeceb; color:var(--accent);}
+  .photo-row{display:flex; gap:8px;}
+  .photo-slot{
+    flex:1; aspect-ratio:1; border:2px dashed #d9cdb8; border-radius:10px;
+    display:flex; align-items:center; justify-content:center; font-size:22px; color:var(--sub);
+    position:relative; overflow:hidden; background:var(--card);
+  }
+  .photo-slot img{width:100%; height:100%; object-fit:cover; position:absolute; inset:0;}
+  .photo-slot input{position:absolute; inset:0; opacity:0; cursor:pointer;}
+  .section-title{font-size:13px; font-weight:700; margin:22px 0 10px; color:var(--accent);}
+  .submit-btn{
+    width:100%; padding:15px; border:none; border-radius:30px; background:var(--accent);
+    color:#fff; font-size:15px; font-weight:700; margin-top:22px; cursor:pointer;
+  }
+  .submit-btn:disabled{opacity:0.6;}
+  .result{
+    margin-top:20px; padding:16px; background:#eef7f1; border-radius:12px; display:none;
+  }
+  .result a{display:block; word-break:break-all; color:var(--accent); font-size:13px; margin:6px 0; font-weight:600;}
+  .result .copy{
+    display:inline-block; margin-top:6px; padding:6px 12px; font-size:11px; border-radius:20px;
+    background:var(--accent); color:#fff; cursor:pointer;
+  }
+  .err{color:var(--accent); font-size:13px; margin-top:10px; display:none;}
+</style>
+</head>
+<body>
+
+<h1 id="pageTitle">Yangi to'y taklifnomasi</h1>
+<div class="sub" id="pageSub">Ma'lumotlarni to'ldiring — havola avtomatik yaratiladi</div>
+
+<form id="invForm">
+  <div class="section-title">Uslub</div>
+  <div class="theme-grid" id="themeGrid"></div>
+
+  <div class="section-title">Kelin-kuyov</div>
+  <div class="row">
+    <div class="field"><label>Kuyov ismi</label><input name="groom_name" required></div>
+    <div class="field"><label>Kelin ismi</label><input name="bride_name" required></div>
+  </div>
+  <div class="field"><label>Ota-onalar ismi (ixtiyoriy)</label><input name="parent_names" placeholder="Masalan: Oktyabr va Bulbul"></div>
+
+  <div class="section-title">Sana va joy</div>
+  <div class="field"><label>Sana va vaqt</label><input type="datetime-local" name="event_date" required></div>
+  <div class="field"><label>To'yxona nomi</label><input name="venue_name" placeholder="Masalan: Aziya Grand"></div>
+  <div class="field"><label>Google Maps havolasi</label><input name="venue_map_link" placeholder="https://maps.app.goo.gl/..."></div>
+  <div class="field"><label>Telefon raqami</label><input name="phone" placeholder="+998 90 123 45 67"></div>
+
+  <div class="section-title">Telegram sozlamalari</div>
+  <div class="field">
+    <label>RSVP xabarlari qayerga kelsin? (chat ID)</label>
+    <input name="telegram_chat_id" placeholder="Masalan: 806622836">
+  </div>
+  <div class="field"><label>Tilaklar guruhi havolasi (ixtiyoriy)</label><input name="telegram_group_link" placeholder="https://t.me/..."></div>
+
+  <div class="section-title">Rasmlar (ixtiyoriy)</div>
+  <div class="photo-row">
+    <label class="photo-slot" id="slot1">📷<input type="file" name="photo1" accept="image/*"></label>
+    <label class="photo-slot" id="slot2">💍<input type="file" name="photo2" accept="image/*"></label>
+    <label class="photo-slot" id="slot3">🌸<input type="file" name="photo3" accept="image/*"></label>
+  </div>
+
+  <button type="submit" class="submit-btn" id="submitBtn">Taklifnoma yaratish</button>
+  <div class="err" id="errBox"></div>
+</form>
+
+<div class="result" id="resultBox">
+  <div><strong>Tayyor! 🎉</strong></div>
+  <div>Mehmonlar uchun havola:</div>
+  <a id="viewUrl" target="_blank"></a>
+  <span class="copy" onclick="copyText('viewUrl')">Nusxalash</span>
+  <div style="margin-top:10px;">Tahrirlash uchun havola (faqat sizga):</div>
+  <a id="editUrl" target="_blank"></a>
+  <span class="copy" onclick="copyText('editUrl')">Nusxalash</span>
+</div>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  if(tg){ tg.ready(); tg.expand(); }
+
+  const THEMES = [
+    {id:'milliy', label:"Milliy"},
+    {id:'minimalist', label:"Minimalist"},
+    {id:'classic', label:"Klassik"},
+    {id:'romantic', label:"Romantik"}
+  ];
+  let selectedTheme = 'milliy';
+  const grid = document.getElementById('themeGrid');
+  THEMES.forEach(th => {
+    const el = document.createElement('div');
+    el.className = 'theme-opt' + (th.id===selectedTheme ? ' active':'');
+    el.textContent = th.label;
+    el.onclick = () => {
+      selectedTheme = th.id;
+      [...grid.children].forEach(c=>c.classList.remove('active'));
+      el.classList.add('active');
+    };
+    grid.appendChild(el);
+  });
+
+  // Rasm preview
+  ['photo1','photo2','photo3'].forEach((name,i) => {
+    const slot = document.getElementById('slot'+(i+1));
+    slot.querySelector('input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.createElement('img');
+        img.src = reader.result;
+        slot.querySelectorAll('img').forEach(i=>i.remove());
+        slot.appendChild(img);
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  // Edit mode: /edit/:slug?token=...
+  const pathParts = location.pathname.split('/');
+  const isEdit = pathParts[1] === 'edit';
+  const slug = isEdit ? pathParts[2] : null;
+  const token = new URLSearchParams(location.search).get('token');
+  const form = document.getElementById('invForm');
+
+  if(isEdit && slug && token){
+    document.getElementById('pageTitle').textContent = "Taklifnomani tahrirlash";
+    document.getElementById('pageSub').textContent = "O'zgarishlarni saqlash uchun formani to'ldiring";
+    document.getElementById('submitBtn').textContent = "O'zgarishlarni saqlash";
+    fetch(`/api/invitations/${slug}?token=${token}`).then(r=>{
+      if(!r.ok) throw new Error('forbidden');
+      return r.json();
+    }).then(inv => {
+      form.groom_name.value = inv.groom_name;
+      form.bride_name.value = inv.bride_name;
+      form.parent_names.value = inv.parent_names || '';
+      form.venue_name.value = inv.venue_name || '';
+      form.venue_map_link.value = inv.venue_map_link || '';
+      form.phone.value = inv.phone || '';
+      form.telegram_chat_id.value = inv.telegram_chat_id || '';
+      form.telegram_group_link.value = inv.telegram_group_link || '';
+      if(inv.event_date) form.event_date.value = inv.event_date.slice(0,16);
+      selectedTheme = inv.theme;
+      [...grid.children].forEach(c => c.classList.toggle('active', c.textContent === THEMES.find(t=>t.id===inv.theme)?.label));
+    }).catch(() => {
+      document.getElementById('errBox').style.display='block';
+      document.getElementById('errBox').textContent = "Tahrirlash havolasi noto'g'ri yoki muddati o'tgan.";
+      form.style.display='none';
+    });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true; submitBtn.textContent = "Yuborilmoqda...";
+    const fd = new FormData(form);
+    fd.append('theme', selectedTheme);
+
+    try{
+      const url = isEdit ? `/api/invitations/${slug}?token=${token}` : '/api/invitations';
+      const res = await fetch(url, { method: isEdit ? 'PUT' : 'POST', body: fd });
+      const data = await res.json();
+      if(!res.ok) throw new Error(data.error || 'xatolik');
+
+      if(isEdit){
+        submitBtn.textContent = "Saqlandi ✓";
+      } else {
+        form.style.display = 'none';
+        document.getElementById('resultBox').style.display = 'block';
+        document.getElementById('viewUrl').href = data.view_url;
+        document.getElementById('viewUrl').textContent = data.view_url;
+        document.getElementById('editUrl').href = data.edit_url;
+        document.getElementById('editUrl').textContent = data.edit_url;
+        if(tg) tg.sendData(JSON.stringify(data));
+      }
+    }catch(err){
+      document.getElementById('errBox').style.display='block';
+      document.getElementById('errBox').textContent = "Xatolik yuz berdi, qaytadan urinib ko'ring.";
+      submitBtn.disabled = false; submitBtn.textContent = isEdit ? "O'zgarishlarni saqlash" : "Taklifnoma yaratish";
+    }
+  });
+
+  function copyText(id){
+    const el = document.getElementById(id);
+    navigator.clipboard.writeText(el.textContent);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "toy-taklifnoma-app",
+  "version": "1.0.0",
+  "description": "Telegram Mini App orqali to'y taklifnomalari yaratish tizimi",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "better-sqlite3": "^11.3.0",
+    "nanoid": "^3.3.7",
+    "multer": "^1.4.5-lts.1",
+    "node-fetch": "^2.7.0"
+  }
+}
